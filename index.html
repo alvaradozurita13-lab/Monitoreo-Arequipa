@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WO Chivay — Semana</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-100">
+<div id="root"></div>
+<script>
+/* almacenamiento local del navegador */
+window.storage = {
+  get: async (k) => { const v = localStorage.getItem(k); if (v === null) throw new Error("sin dato"); return { key: k, value: v }; },
+  set: async (k, v) => { localStorage.setItem(k, v); return { key: k, value: v }; },
+  delete: async (k) => { localStorage.removeItem(k); return { key: k, deleted: true }; },
+};
+</script>
+<script>
+const { useState, useEffect, useMemo, useRef } = React;
+const SNAPSHOT = [[0, "1216_AR_YANQUE_S071375", "2026-06-01", "2026-06-01", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260603043", "20260603043_001", "20260603-017"], [0, "T1001_AR_MC_AREQUIPA", "2026-06-02", "2026-06-03", "O&M_CHIVAY_01", "Others", "Minor", "20260604011", "20260604011_001", "20260604-008"], [0, "1204_AR_MACA_S070917", "2026-06-04", "2026-06-04", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260606016", "20260606016_001", "20260606-005"], [0, "1205_AR_MADRIGAL_P000830", "2026-06-05", "2026-06-05", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260608021", "20260608021_001", "20260609-003"], [0, "T1149_AR_ORCOPAMPA (ED_22) - T1138_AR_CHILCAYMARCA", "2026-06-05", "2026-06-06", "O&M_CHIVAY_01", "Fiber Correction", "Trouble Material", "20260606009", "20260606009_001", "20260609-001 20260609-011"], [0, "T1001_AR_MC_AREQUIPA", "2026-06-08", "2026-06-08", "O&M_CHIVAY_01", "Others", "Trouble Material", "20260609003", "20260609003_001", "20260609-006"], [0, "T1162_AR_TIPAN", "2026-06-08", "2026-06-08", "O&M_CHIVAY_01", "DG Refuel", "Minor", "20260609039", "20260609039_001", ""], [0, "T1162_AR_TIPAN", "2026-06-09", "2026-06-09", "O&M_CHIVAY_01", "SOC alarm", "Trouble Material", "20260610035", "20260610035_001", "20260610-037"], [0, "T1166_AR_UNON", "2026-06-09", "2026-06-09", "O&M_CHIVAY_01", "DG Refuel", "Minor", "20260610003", "20260610003_001", ""], [0, "T1166_AR_UNON", "2026-06-09", "2026-06-09", "O&M_CHIVAY_01", "DG Issue", "Trouble Material", "20260611042", "20260611042_001", "20260611-019"], [0, "T1166_AR_UNON", "2026-06-09", "2026-06-09", "O&M_CHIVAY_01", "SOC alarm", "Trouble Material", "20260610033", "20260610033_001", "20260610-036"], [0, "1286_AR_ALCA_S073162", "2026-06-11", "2026-06-11", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260613005", "20260613005_001", "20260613-001"], [0, "T1288_AR_TAURISMA", "2026-06-11", "2026-06-11", "O&M_CHIVAY_01", "Battery Issue", "TT - Without material", "20260612016", "20260612016_001", ""], [0, "T1285_AR_COTAHUASI - PRONATEL_COTAHUASI", "2026-06-12", "2026-06-12", "O&M_CHIVAY_01", "Fiber Correction RTU", "TT - Without material", "20260616008", "20260616008_001", "20260616-007"], [0, "1255_AR_SANTA CATALINA_Plaza", "2026-06-13", "2026-06-13", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260613053", "20260613053_001", "20260613-036"], [0, "T1062_AR_YARABAMBA", "2026-06-14", "2026-06-14", "O&M_CHIVAY_01", "DG no Management", "TT - Without material", "20260614035", "20260614035_001", ""], [0, "A1062_AR_YARABAMBA", "2026-06-14", "2026-06-14", "O&M_CHIVAY_01", "Clean Up", "Minor", "20260614037", "20260614037_001", "20260617-011 20260617-012"], [0, "A1065_AR_CONO NORTE", "2026-06-15", "2026-06-15", "O&M_CHIVAY_01", "Clean Up", "Minor", "20260617004", "20260617004_001", ""], [0, "A1067_AR_LA ESTACION", "2026-06-15", "2026-06-15", "O&M_CHIVAY_01", "Clean Up", "Minor", "20260617004", "20260617004_002", "20260618-001"], [0, "1132_AR_ANDAGUA_S068472", "2026-06-17", "2026-06-17", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260618015", "20260618015_001", "20260618-018"], [0, "1138_AR_CHILCAYMARCA_Plaza", "2026-06-17", "2026-06-17", "O&M_CHIVAY_01", "IBB's issues", "TT - Without material", "20260618020", "20260618020_001", ""], [0, "1149_AR_ORCOPAMPA_S068896", "2026-06-17", "2026-06-17", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260618033", "20260618033_001", "20260618-031"], [0, "1149_AR_ORCOPAMPA_CAD A", "2026-06-18", "2026-06-18", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260619051", "20260619051_001", "20260619-012"], [0, "T1215_AR_TUTI", "2026-06-20", "2026-06-20", "O&M_CHIVAY_01", "DG Issue", "Trouble Material", "20260621011", "20260621011_001", "20260621-006"], [0, "T1215_AR_TUTI", "2026-06-20", "2026-06-20", "O&M_CHIVAY_01", "Clean Up", "Minor", "20260627040", "20260627040_001", ""], [0, "T1162_AR_TIPAN - T1157_AR_PAMPACOLCA", "2026-06-22", "2026-06-23", "O&M_CHIVAY_01", "Fiber Correction", "Trouble Material", "20260624001", "20260624001_001", "20260624-003"], [0, "1131_AR_ONGORO_Plaza", "2026-06-24", "2026-06-24", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260625023", "20260625023_001", "20260625-016"], [0, "T1285_AR_COTAHUASI", "2026-06-25", "2026-06-25", "O&M_CHIVAY_01", "Datacom issue", "Trouble Material", "20260625041", "20260625041_001", "20260625-032"], [0, "1291_AR_VELINGA_H001468", "2026-06-25", "2026-06-25", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260626044", "20260626044_001", "20260626-021"], [0, "T1285_AR_COTAHUASI", "2026-06-25", "2026-06-25", "O&M_CHIVAY_01", "Power Outage", "TT - Without material", "20260626039", "20260626039_001", ""], [0, "T1132_AR_ANDAGUA", "2026-06-25", "2026-06-25", "O&M_CHIVAY_01", "Property Taxes", "Minor", "20260627030", "20260627030_001", ""], [0, "T1166_AR_UNON", "2026-06-25", "2026-06-25", "O&M_CHIVAY_01", "Property Taxes", "Minor", "20260627030", "20260627030_002", ""], [0, "T1190_AR_CAYLLOMA", "2026-06-25", "2026-06-25", "O&M_CHIVAY_01", "Property Taxes", "Minor", "20260627030", "20260627030_003", ""], [0, "1139_AR_HUILLUCO_S068655", "2026-06-25", "2026-06-25", "O&M_CHIVAY_01", "IBB's issues", "Minor", "20260627031", "20260627031_001", ""], [0, "T1263_AR_SALAMANCA", "2026-06-25", "2026-06-25", "O&M_CHIVAY_01", "Property Taxes", "Minor", "20260627030", "20260627030_004", ""], [0, "T1289_AR_MUNGUI", "2026-06-26", "2026-06-26", "O&M_CHIVAY_01", "Property Taxes", "Minor", "20260627030", "20260627030_005", ""], [0, "T1289_AR_MUNGUI", "2026-06-26", "2026-06-26", "O&M_CHIVAY_01", "AA Issue", "TT - Without material", "20260702032", "20260702032_001", ""], [0, "1286_AR_ALCA_Plaza", "2026-06-26", "2026-06-26", "O&M_CHIVAY_01", "IBB's issues", "TT - Without material", "20260628010", "20260628010_001", ""], [0, "1286_AR_ALCA_H001464", "2026-06-26", "2026-06-26", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260628013", "20260628013_001", "20260630-002"], [0, "A1123_AR_HUATIAPILLA (HUATIAPILLA ALTA)", "2026-06-27", "2026-06-27", "O&M_CHIVAY_01", "Battery Optimization", "Trouble Material", "20260702033", "20260702033_001", "20260703-035 20260703-036"], [0, "T1215_AR_TUTI - A1215_AR_TUTI", "2026-06-30", "2026-06-30", "O&M_CHIVAY_01", "Fiber Correction", "Trouble Material", "20260630041", "20260630041_001", "20260630-018"], [0, "T1184_AR_CHIVAY", "2026-07-01", "2026-07-01", "O&M_CHIVAY_01", "Datacom issue", "Trouble Material", "20260709004", "20260709004_001", "20260709-005 20260709-008"], [0, "T1199_AR_LARI", "2026-07-01", "2026-07-01", "O&M_CHIVAY_01", "Datacom issue", "Trouble Material", "20260709006", "20260709006_001", "20260709-006 20260709-009"], [0, "1134_AR_AYO_H001404", "2026-07-02", "2026-07-02", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260707001", "20260707001_001", "20260707-001"], [0, "T1134_AR_AYO", "2026-07-03", "2026-07-03", "O&M_CHIVAY_01", "SOC alarm", "TT - Without material", "20260703059", "20260703059_001", ""], [0, "T1190_AR_CAYLLOMA - T1248_AR_CAYARANI", "2026-07-04", "2026-07-05", "O&M_CHIVAY_01", "Fiber Correction", "Minor", "20260707028", "20260707028_001", ""], [0, "E1204_AR_MACA", "2026-07-06", "2026-07-07", "O&M_CHIVAY_01", "Power Outage", "TT - Without material", "20260708019", "20260708019_001", ""], [0, "E1199_AR_LARI", "2026-07-06", "2026-07-07", "O&M_CHIVAY_01", "Power Outage", "TT - Without material", "20260708020", "20260708020_001", ""], [0, "A1207_AR_SIBAYO", "2026-07-07", "2026-07-07", "O&M_CHIVAY_01", "Rectifier Fault", "TT - Without material", "20260710003", "20260710003_001", ""], [0, "T1135_AR_CHACHAS", "2026-07-08", "2026-07-08", "O&M_CHIVAY_01", "AA Issue", "TT - Without material", "20260710001", "20260710001_001", ""], [0, "T1132_AR_ANDAGUA", "2026-07-09", "2026-07-09", "O&M_CHIVAY_01", "Datacom issue", "Trouble Material", "20260710049", "20260710049_001", "20260710-026"], [0, "T1138_AR_CHILCAYMARCA", "2026-07-09", "2026-07-09", "O&M_CHIVAY_01", "Datacom issue", "Trouble Material", "20260710050", "20260710050_001", "20260710-027"], [0, "1140_AR_CHAPACOCO_Plaza", "2026-07-09", "2026-07-09", "O&M_CHIVAY_01", "IBB's issues", "TT - Without material", "20260710040", "20260710040_001", ""], [0, "1251_AR_UMACHULCO_Plaza", "2026-07-09", "2026-07-09", "O&M_CHIVAY_01", "IBB's issues", "TT - Without material", "20260710056", "20260710056_001", ""], [0, "1149_AR_ORCOPAMPA_S068896", "2026-07-10", "2026-07-10", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260711045", "20260711045_001", "20260711-021 20260714-002"], [0, "A1137_AR_NAHUIRA", "2026-07-10", "2026-07-10", "O&M_CHIVAY_01", "Clean Up", "Minor", "20260711046", "20260711046_001", ""], [0, "T1001_AR_MC_AREQUIPA", "2026-07-13", "2026-07-14", "O&M_CHIVAY_01", "Others", "Minor", "20260715057", "20260715057_001", ""], [0, "A1077_AR_SAN GREGORIO", "2026-07-14", "2026-07-14", "O&M_CHIVAY_01", "Battery Optimization", "TT - Without material", "20260717014", "20260717014_001", "20260717-009"], [0, "1071_AR_PUENTE FIERRO_H001356", "2026-07-15", "2026-07-15", "O&M_CHIVAY_01", "Clean Up", "Trouble Material", "20260716015", "20260716015_001", "20260716-013"], [0, "1071_AR_PUENTE FIERRO_CAD B", "2026-07-15", "2026-07-15", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260717007", "20260717007_001", "20260717-007"], [0, "1076_AR_PUCCHUN_H001353", "2026-07-15", "2026-07-15", "O&M_CHIVAY_01", "Clean Up", "Trouble Material", "20260717013", "20260717013_001", "20260717-008"], [0, "T1069_AR_CAMANA", "2026-07-15", "2026-07-15", "O&M_CHIVAY_01", "SOC alarm", "TT - Without material", "20260717005", "20260717005_001", ""], [0, "1915_AR_CORIRE_S69278", "2026-07-16", "2026-07-16", "O&M_CHIVAY_01", "IBB's issues", "Minor", "20260718008", "20260718008_001", ""], [0, "1129_AR_LA REAL_H001395", "2026-07-16", "2026-07-16", "O&M_CHIVAY_01", "Clean Up", "Trouble Material", "20260718037", "20260718037_001", ""], [0, "1126_AR_ACOY_H001393", "2026-07-16", "2026-07-16", "O&M_CHIVAY_01", "Clean Up", "Trouble Material", "20260718024", "20260718024_001", "20260718-014"], [0, "1125_AR_EL CASTILLO_H001396", "2026-07-16", "2026-07-16", "O&M_CHIVAY_01", "Clean Up", "TT - Without material", "20260718038", "20260718038_001", "20260718-018"], [0, "T1256_AR_IRAY", "2026-07-16", "2026-07-16", "O&M_CHIVAY_01", "Water Contact", "Minor", "20260718009", "20260718009_001", ""], [0, "1252_AR_CHICHAS_H001410", "2026-07-17", "2026-07-17", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260722043", "20260722043_001", "20260722-018"], [0, "A1252_AR_CHICHAS", "2026-07-17", "2026-07-17", "O&M_CHIVAY_01", "SOC alarm", "TT - Without material", "20260724053", "20260724053_001", ""], [0, "A1255_AR_SANTA CATALINA", "2026-07-17", "2026-07-17", "O&M_CHIVAY_01", "MW Issue", "Trouble Material", "20260725014", "20260725014_001", "20260725-002"], [0, "A1255_AR_SANTA CATALINA", "2026-07-17", "2026-07-18", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260721006", "20260721006_001", ""], [0, "A1253_AR_YACHANQUILLO", "2026-07-18", "2026-07-18", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260721006", "20260721006_003", ""], [0, "A1252_AR_CHICHAS", "2026-07-18", "2026-07-18", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260721006", "20260721006_002", ""], [0, "1176_AR_TORAN_H001390", "2026-07-20", "2026-07-20", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260722007", "20260722007_001", ""], [0, "1175_AR_SARCAS_Plaza", "2026-07-20", "2026-07-20", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260722007", "20260722007_002", ""], [0, "1169_AR_EL DIQUE_Plaza", "2026-07-20", "2026-07-20", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260722007", "20260722007_003", ""], [0, "A1170_AR_EL PEDREGAL", "2026-07-20", "2026-07-20", "O&M_CHIVAY_01", "AA Issue", "Trouble Material", "20260720025", "20260720025_001", "20260720-013"], [0, "A1255_AR_SANTA CATALINA", "2026-07-21", "2026-07-22", "O&M_CHIVAY_01", "MW Issue", "Trouble Material", "20260720033", "20260720033_001", "20260721-006"], [0, "1162_AR_TIPAN_CAD B", "2026-07-22", "2026-07-22", "O&M_CHIVAY_01", "IBB's issues", "Minor", "20260725022", "20260725022_001", ""], [0, "T1162_AR_TIPAN", "2026-07-22", "2026-07-22", "O&M_CHIVAY_01", "Water Contact", "Minor", "20260725023", "20260725023_001", ""], [0, "A1255_AR_SANTA CATALINA", "2026-07-22", "2026-07-22", "O&M_CHIVAY_01", "MW Issue", "Trouble Material", "20260725020", "20260725020_001", "20260725-006"], [0, "A1263_AR_SALAMANCA", "2026-07-23", "2026-07-23", "O&M_CHIVAY_01", "AA Issue", "Trouble Material", "20260720026", "20260720026_001", "20260720-014"], [0, "A1288_AR_TAURISMA", "2026-07-23", "2026-07-23", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260725029", "20260725029_001", ""], [0, "T1288_AR_TAURISMA", "2026-07-23", "2026-07-23", "O&M_CHIVAY_01", "Water Contact", "Minor", "20260725023", "20260725023_002", ""], [0, "T1288_AR_TAURISMA", "2026-07-23", "2026-07-23", "O&M_CHIVAY_01", "MW Issue", "Minor", "20260725025", "20260725025_001", ""], [0, "T1285_AR_COTAHUASI", "2026-07-23", "2026-07-23", "O&M_CHIVAY_01", "MW Issue", "Minor", "20260725026", "20260725026_001", ""], [0, "T1285_AR_COTAHUASI", "2026-07-23", "2026-07-23", "O&M_CHIVAY_01", "MW Issue", "Minor", "20260725028", "20260725028_001", ""], [0, "1290_AR_PUYCA_Plaza", "2026-07-24", "2026-07-24", "O&M_CHIVAY_01", "IBB's issues", "TT - Without material", "20260725027", "20260725027_001", "20260725-012"], [0, "A1289_AR_MUNGUI", "2026-07-24", "2026-07-24", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260721003", "20260721003_001", "20260721-004"], [0, "A1913_AR_PETTCCE", "2026-07-24", "2026-07-24", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260725029", "20260725029_002", ""], [0, "A1286_AR_ALCA", "2026-07-24", "2026-07-24", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260725029", "20260725029_003", ""], [0, "A1295_AR_TORO", "2026-07-24", "2026-07-24", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260725029", "20260725029_004", ""], [0, "A1291_AR_VELINGA", "2026-07-25", "2026-07-25", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260730029", "20260730029_001", ""], [0, "A1287_AR_CHARCANA", "2026-07-25", "2026-07-25", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260730029", "20260730029_002", ""], [0, "A1127_AR_COSOS", "2026-07-25", "2026-07-25", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260730029", "20260730029_003", ""], [0, "A1187_AR_CABANACONDE", "2026-07-27", "2026-07-27", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260730030", "20260730030_001", "20260731-003"], [0, "T1187_AR_CABANACONDE (ED_38) - T1208_AR_TAPAY", "2026-07-27", "2026-07-27", "O&M_CHIVAY_01", "Clean Up", "Minor", "20260730031", "20260730031_001", ""], [0, "1188_AR_PINCHOLLO_H001432", "2026-07-27", "2026-07-27", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260730034", "20260730034_001", "20260730-007"], [0, "T1134_AR_AYO - T1187_AR_CABANACONDE", "2026-07-28", "2026-07-28", "O&M_CHIVAY_01", "Clean Up", "Minor", "20260730032", "20260730032_001", ""], [0, "T1187_AR_CABANACONDE - T1205_AR_MADRIGAL", "2026-07-28", "2026-07-28", "O&M_CHIVAY_01", "Clean Up", "Minor", "20260730032", "20260730032_002", ""], [0, "T1199_AR_LARI - T1198_AR_ICHUPAMPA", "2026-07-28", "2026-07-28", "O&M_CHIVAY_01", "Clean Up", "Minor", "20260730032", "20260730032_003", ""], [0, "T1184_AR_CHIVAY (HOUSE_CHIVAY)", "2026-07-29", "2026-07-30", "O&M_CHIVAY_01", "Others", "Trouble Material", "20260801029", "20260801029_001", "20260801-006 20260804-002"], [0, "A1137_AR_NAHUIRA", "2026-08-03", "2026-08-04", "O&M_CHIVAY_01", "Delivery of materials / tools", "Minor", "20260804003", "20260804003_001", "20260810-001"], [0, "A1137_AR_NAHUIRA", "2026-08-05", "2026-08-05", "O&M_CHIVAY_01", "Power Outage", "TT - Without material", "20260805007", "20260805007_001", ""], [0, "A1137_AR_NAHUIRA", "2026-08-06", "2026-08-06", "O&M_CHIVAY_01", "Rectifier Fault", "TT - Without material", "20260811003", "20260811003_001", ""], [0, "A1137_AR_NAHUIRA", "2026-08-06", "2026-08-06", "O&M_CHIVAY_01", "AA Issue", "TT - Without material", "20260811005", "20260811005_001", ""], [0, "A1135_AR_CHACHAS", "2026-08-06", "2026-08-06", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260808010", "20260808010_001", ""], [0, "1135_AR_CHACHAS_Plaza", "2026-08-06", "2026-08-06", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260808010", "20260808010_002", ""], [0, "T1177_AR_VIRACO", "2026-08-07", "2026-08-07", "O&M_CHIVAY_01", "Property Taxes", "Minor", "20260812028", "20260812028_001", ""], [0, "A1145_AR_PANTEON", "2026-08-07", "2026-08-07", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812030", "20260812030_001", ""], [0, "1145_AR_PANTEON_Plaza", "2026-08-07", "2026-08-07", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812030", "20260812030_002", ""], [0, "1161_AR_PISCOPAMPA_H001399", "2026-08-08", "2026-08-08", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812032", "20260812032_001", ""], [0, "A1161_AR_PISCOPAMPA", "2026-08-08", "2026-08-08", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812032", "20260812032_002", ""], [0, "A1161_AR_PISCOPAMPA", "2026-08-08", "2026-08-08", "O&M_CHIVAY_01", "SOC alarm", "TT - Without material", "20260808060", "20260808060_001", ""], [0, "A1148_AR_AGUA SANA GRANDE", "2026-08-08", "2026-08-08", "O&M_CHIVAY_01", "Rectifier Fault", "Trouble Material", "20260811016", "20260811016_001", "20260812-014"], [0, "1144_AR_MACHAGUAY_P000819", "2026-08-08", "2026-08-08", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260810010", "20260810010_001", "20260810-003"], [0, "A1179_AR_COSTURO", "2026-08-08", "2026-08-08", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812034", "20260812034_001", ""], [0, "1175_AR_SARCAS_Plaza", "2026-08-10", "2026-08-10", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260812026", "20260812026_001", "PENDIENTE"], [0, "1174_AR_ESCALERILLLAS_Plaza", "2026-08-10", "2026-08-10", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260812025", "20260812025_001", "PENDIENTE"], [0, "1256_AR_IRAY_H001409", "2026-08-10", "2026-08-10", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812036", "20260812036_001", ""], [0, "A1258_AR_PACAYCHACRA", "2026-08-10", "2026-08-10", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812036", "20260812036_002", ""], [0, "A1258_AR_PACAYCHACRA", "2026-08-10", "2026-08-10", "O&M_CHIVAY_01", "SOC alarm", "TT - Without material", "20260813022", "20260813022_001", ""], [0, "A1241_AR_CARMEN ALTO", "2026-08-11", "2026-08-11", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812036", "20260812036_003", ""], [0, "T1288_AR_TAURISMA - T1286_AR_ALCA", "2026-08-11", "2026-08-13", "O&M_CHIVAY_01", "Fiber Correction", "Trouble Material", "20260812008", "20260812008_001", "20260813-007"], [0, "T1294_AR_TOMEPAMPA", "2026-08-12", "2026-08-12", "O&M_CHIVAY_01", "DG no Management", "TT - Without material", "20260813018", "20260813018_001", ""], [0, "1252_AR_CHICHAS_S071827", "2026-08-12", "2026-08-12", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260813047", "20260813047_001", "20260813-014"], [0, "T1287_AR_CHARCANA", "2026-08-12", "2026-08-12", "O&M_CHIVAY_01", "Property Taxes", "Minor", "20260817005", "", ""], [0, "1252_AR_CHICHAS_S071827", "2026-08-12", "2026-08-12", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260817003", "", ""], [0, "A1255_AR_SANTA CATALINA", "2026-08-13", "2026-08-13", "O&M_CHIVAY_01", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260817003", "", ""], [0, "1913_AR_PETTCCE_Plaza", "2026-08-13", "2026-08-13", "O&M_CHIVAY_01", "IBB's issues", "Trouble Material", "20260814056", "20260814056_001", "20260817-003"], [0, "T1285_AR_COTAHUASI", "2026-08-14", "2026-08-14", "O&M_CHIVAY_01", "Property Taxes", "Minor", "20260817005", "", ""], [0, "T1288_AR_TAURISMA - T1286_AR_ALCA", "2026-08-14", "2026-08-15", "O&M_CHIVAY_01", "Fiber Correction", "Minor", "20260817008", "", ""], [1, "1214_AR_TISCO_H001438", "2026-06-04", "2026-06-04", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260606018", "20260606018_001", "20260606-010"], [1, "1214_AR_TISCO_S071200", "2026-06-04", "2026-06-04", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260606023", "20260606023_001", "20260606-014"], [1, "1189_AR_CALLALLI_Plaza", "2026-06-04", "2026-06-04", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260606003", "20260606003_001", ""], [1, "1189_AR_CALLALLI_CAD B", "2026-06-04", "2026-06-04", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260605077", "20260605077_001", "20260605-039"], [1, "T1189_AR_CALLALLI", "2026-06-04", "2026-06-04", "O&M_CHIVAY_02", "DG Issue", "TT - Without material", "20260605037", "20260605037_001", ""], [1, "T1198_AR_ICHUPAMPA", "2026-06-05", "2026-06-05", "O&M_CHIVAY_02", "SOC alarm", "TT - Without material", "20260606031", "20260606031_001", ""], [1, "T1184_AR_CHIVAY", "2026-06-06", "2026-06-06", "O&M_CHIVAY_02", "DG Issue", "TT - Without material", "20260609050", "20260609050_001", ""], [1, "T1191_AR_COPORAQUE", "2026-06-06", "2026-06-06", "O&M_CHIVAY_02", "DG Refuel", "Minor", "20260607001", "20260607001_001", ""], [1, "T1198_AR_ICHUPAMPA", "2026-06-06", "2026-06-06", "O&M_CHIVAY_02", "DG Refuel", "Minor", "20260607001", "20260607001_002", ""], [1, "T1187_AR_CABANACONDE", "2026-06-06", "2026-06-06", "O&M_CHIVAY_02", "DG Refuel", "Minor", "20260607001", "20260607001_003", ""], [1, "1192_AR_HUAMBO_S070187", "2026-06-09", "2026-06-09", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260610032", "20260610032_001", "20260610-034"], [1, "1192_AR_HUAMBO_S070205", "2026-06-09", "2026-06-09", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260610052", "20260610052_001", "20260610-046"], [1, "1192_AR_HUAMBO_CAD B", "2026-06-09", "2026-06-09", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260611002", "20260611002_001", "20260611-004"], [1, "1142_AR_LLANCA_S068698", "2026-06-10", "2026-06-10", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260612003", "20260612003_001", "20260612-028"], [1, "1187_AR_CABANACONDE_P000825", "2026-06-10", "2026-06-10", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260612009", "20260612009_001", ""], [1, "1205_AR_MADRIGAL_Plaza", "2026-06-10", "2026-06-10", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260612047", "20260612047_001", ""], [1, "T1214_AR_TISCO", "2026-06-11", "2026-06-11", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260612036", "20260612036_001", ""], [1, "T1186_AR_ACHOMA", "2026-06-11", "2026-06-11", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260612036", "20260612036_002", ""], [1, "1152_AR_SARPANE_Plaza", "2026-06-12", "2026-06-12", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260616003", "20260616003_001", ""], [1, "1146_AR_ACOPALLPA_Plaza", "2026-06-13", "2026-06-13", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260616021", "20260616021_001", ""], [1, "T1216_AR_YANQUE to A1216_AR_YANQUE", "2026-06-15", "2026-06-15", "O&M_CHIVAY_02", "Fiber Correction", "TT - Without material", "20260615006", "20260612047_001", ""], [1, "T1248_AR_CAYARANI", "2026-06-15", "2026-06-15", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260619066", "20260619066_001", ""], [1, "A1001_AR_NOC_AREQUIPA", "2026-06-16", "2026-06-17", "O&M_CHIVAY_02", "Clean Up", "Minor", "20260618047", "20260618047_001", ""], [1, "1167_AR_PIRAUCHO_Plaza", "2026-06-17", "2026-06-18", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260619059", "20260619059_001", "20260621-003"], [1, "1181_AR_YASO_S069565", "2026-06-19", "2026-06-19", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260624029", "20260624029_001", "20260624-016"], [1, "1146_AR_ACOPALLPA_S068820", "2026-06-19", "2026-06-19", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260623069", "20260623069_001", "20260624-002 20260625-017"], [1, "1146_AR_ACOPALLPA_Plaza", "2026-06-19", "2026-06-19", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260623067", "20260623067_001", ""], [1, "1147_AR_COTANAY_Plaza", "2026-06-19", "2026-06-19", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260623065", "20260623065_001", ""], [1, "A1147_AR_COTANAY", "2026-06-19", "2026-06-19", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260627033", "20260627033_001", ""], [1, "1159_AR_SAN ANTONIO_H001398", "2026-06-20", "2026-06-20", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260623017", "20260623017_001", "20260623-033"], [1, "1144_AR_MACHAGUAY_H001402", "2026-06-20", "2026-06-20", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260623013", "20260623013_001", "20260623-009"], [1, "T1162_AR_TIPAN - T1157_AR_PAMPACOLCA", "2026-06-22", "2026-06-23", "O&M_CHIVAY_02", "Fiber Correction", "Minor", "20260625028", "20260625028_001", ""], [1, "A1162_AR_TIPAN", "2026-06-24", "2026-06-24", "O&M_CHIVAY_02", "SOC alarm", "TT - Without material", "20260625013", "20260625013_001", ""], [1, "1152_AR_SARPANE_Plaza", "2026-06-25", "2026-06-25", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260626033", "20260626033_001", ""], [1, "1251_AR_UMACHULCO_Plaza", "2026-06-25", "2026-06-25", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260626034", "20260626034_001", ""], [1, "A1153_AR_HUIMPILCA", "2026-06-25", "2026-06-25", "O&M_CHIVAY_02", "AA Issue", "Trouble Material", "20260701015", "20260701015_001", "20260701-025"], [1, "T1138_AR_CHILCAYMARCA", "2026-06-26", "2026-06-26", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260627034", "20260627034_001", ""], [1, "A1140_AR_CHAPACOCO", "2026-06-26", "2026-06-26", "O&M_CHIVAY_02", "AA Issue", "Trouble Material", "20260701018", "20260701018_001", "20260701-026"], [1, "A1154_AR_TINTAYMARCA", "2026-06-26", "2026-06-26", "O&M_CHIVAY_02", "MW Issue", "Trouble Material", "20260627024", "20260627024_001", "20260627-009"], [1, "A1139_AR_HUILLUCO", "2026-06-26", "2026-06-26", "O&M_CHIVAY_02", "Battery Configuration", "TT - Without material", "20260701024", "20260701024_001", ""], [1, "T1189_AR_CALLALLI", "2026-06-27", "2026-06-27", "O&M_CHIVAY_02", "Clean Up", "Minor", "20260703046", "20260703046_001", ""], [1, "A1215_AR_TUTI", "2026-06-29", "2026-06-29", "O&M_CHIVAY_02", "Power Outage", "TT - Without material", "20260629003", "20260629003_001", ""], [1, "T1215_AR_TUTI - A1215_AR_TUTI", "2026-06-30", "2026-06-30", "O&M_CHIVAY_02", "Fiber Correction", "Minor", "20260703047", "20260703047_001", ""], [1, "T1198_AR_ICHUPAMPA", "2026-07-01", "2026-07-01", "O&M_CHIVAY_02", "AA Issue", "TT - Without material", "20260707070", "20260707070_001", ""], [1, "T1216_AR_YANQUE", "2026-07-01", "2026-07-01", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260707039", "20260707039_001", ""], [1, "T1186_AR_ACHOMA", "2026-07-01", "2026-07-01", "O&M_CHIVAY_02", "AA Issue", "TT - Without material", "20260707071", "20260707071_001", ""], [1, "T1207_AR_SIBAYO", "2026-07-02", "2026-07-02", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260707039", "20260707039_002", ""], [1, "1214_AR_TISCO_S617149", "2026-07-02", "2026-07-02", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260703050", "20260703050_001", "20260705-011"], [1, "T1190_AR_CAYLLOMA - T1248_AR_CAYARANI", "2026-07-03", "2026-07-05", "O&M_CHIVAY_02", "Fiber Correction", "Trouble Material", "20260704004", "20260704004_001", "20260704-002"], [1, "T1053_AR_UCHUMAYO", "2026-07-06", "2026-07-06", "O&M_CHIVAY_02", "Clean Up", "Minor", "20260707041", "20260707041_001", "20260709-004"], [1, "T1035_AR_POLOBAYA GRANDE", "2026-07-07", "2026-07-07", "O&M_CHIVAY_02", "Clean Up", "Minor", "20260709023", "20260709023_001", ""], [1, "1032_AR_POCSI_S063342", "2026-07-08", "2026-07-08", "O&M_CHIVAY_02", "Clean Up", "TT - Without material", "20260709017", "20260709017_001", ""], [1, "1032_AR_POCSI_H001288", "2026-07-08", "2026-07-08", "O&M_CHIVAY_02", "Clean Up", "TT - Without material", "20260709019", "20260709019_001", ""], [1, "A1001_AR_AREQUIPA", "2026-07-09", "2026-07-09", "O&M_CHIVAY_02", "Clean Up", "Minor", "20260710060", "20260710060_001", ""], [1, "1214_AR_TISCO_S071200", "2026-07-10", "2026-07-10", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260715025", "20260715025_001", "20260715-009"], [1, "T1214_AR_TISCO", "2026-07-10", "2026-07-10", "O&M_CHIVAY_02", "DG Issue", "TT - Without material", "20260722014", "20260722014_001", ""], [1, "1190_AR_CAYLLOMA", "2026-07-11", "2026-07-11", "O&M_CHIVAY_02", "AA Issue", "Trouble Material", "20260713036", "20260713036_001", "20260715-007"], [1, "1212_AR_COS\xD1IRHUA_S071115", "2026-07-13", "2026-07-13", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260714014", "20260714014_001", "20260715-024"], [1, "T1141_AR_CHOCO", "2026-07-14", "2026-07-14", "O&M_CHIVAY_02", "Water Contact", "Minor", "20260715058", "20260715058_001", ""], [1, "1206_AR_IMATA_P000831", "2026-07-15", "2026-07-15", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260716026", "20260716026_001", "20260716-016"], [1, "A1206_AR_IMATA", "2026-07-15", "2026-07-15", "O&M_CHIVAY_02", "AA Issue", "TT - Without material", "20260717015", "20260717015_001", ""], [1, "T1206_AR_IMATA", "2026-07-15", "2026-07-15", "O&M_CHIVAY_02", "SOC alarm", "TT - Without material", "20260717027", "20260717027_001", ""], [1, "T1206_AR_IMATA", "2026-07-15", "2026-07-15", "O&M_CHIVAY_02", "SOC alarm", "Trouble Material", "20260717006", "20260717006_001", "20260717-013"], [1, "1207_AR_SIBAYO_S071035", "2026-07-16", "2026-07-16", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260718010", "20260718010_001", "20260722-028"], [1, "1207_AR_SIBAYO_H001435", "2026-07-16", "2026-07-16", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260718034", "20260718034_001", "20260722-029"], [1, "A1154_AR_TINTAYMARCA", "2026-07-17", "2026-07-17", "O&M_CHIVAY_02", "MW Issue", "Trouble Material", "20260722058", "20260722058_001", "20260722-041"], [1, "1150_AR_CONDORHUAYCCO_S069037", "2026-07-17", "2026-07-17", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260723011", "20260723011_001", "20260723-004"], [1, "A1138_AR_CHILCAYMARCA", "2026-07-17", "2026-07-17", "O&M_CHIVAY_02", "Clean Up", "Minor", "20260722049", "20260722049_001", ""], [1, "T1190_AR_CAYLLOMA", "2026-07-18", "2026-07-18", "O&M_CHIVAY_02", "DG Refuel", "Minor", "20260722050", "20260722050_001", ""], [1, "T1189_AR_CALLALLI", "2026-07-18", "2026-07-18", "O&M_CHIVAY_02", "DG no Management", "TT - Without material", "20260722053", "20260722053_001", ""], [1, "1207_AR_SIBAYO_CAD B", "2026-07-20", "2026-07-20", "O&M_CHIVAY_02", "IBB's issues", "Minor", "20260721058", "20260721058_001", ""], [1, "A1207_AR_SIBAYO", "2026-07-20", "2026-07-20", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260721059", "20260721059_001", ""], [1, "T1215_AR_TUTI", "2026-07-20", "2026-07-20", "O&M_CHIVAY_02", "Others", "Minor", "20260721060", "20260721060_001", ""], [1, "1067_AR_LA ESTACION_CAD B", "2026-07-21", "2026-07-21", "O&M_CHIVAY_02", "IBB's issues", "Minor", "20260725049", "20260725049_001", ""], [1, "A1193_AR_HUANCA", "2026-07-22", "2026-07-22", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260725052", "20260725052_001", ""], [1, "T1186_AR_ACHOMA", "2026-07-22", "2026-07-22", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260725050", "20260725050_001", ""], [1, "A1202_AR_TAYA", "2026-07-23", "2026-07-23", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260725052", "20260725052_002", ""], [1, "A1200_AR_LLUTA", "2026-07-23", "2026-07-23", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260725052", "20260725052_003", ""], [1, "A1192_AR_HUAMBO", "2026-07-24", "2026-07-24", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260725052", "20260725052_004", ""], [1, "A1135_AR_CHACHAS", "2026-07-24", "2026-07-24", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260725052", "20260725052_005", ""], [1, "1135_AR_CHACHAS_Plaza", "2026-07-24", "2026-07-24", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260725052", "20260725052_006", ""], [1, "A1137_AR_NAHUIRA", "2026-07-24", "2026-07-24", "O&M_CHIVAY_02", "Clean Up", "Minor", "20260725051", "20260725051_001", ""], [1, "T1184_AR_CHIVAY (CHIVAY HOUSE)", "2026-07-29", "2026-07-30", "O&M_CHIVAY_02", "Others", "Minor", "20260808003", "20260808003_001", ""], [1, "1205_AR_MADRIGAL_CAD B", "2026-07-30", "2026-07-30", "O&M_CHIVAY_02", "IBB's issues", "Minor", "20260808004", "20260808004_001", ""], [1, "1149_AR_ORCOPAMPA_CAD A", "2026-07-31", "2026-07-31", "O&M_CHIVAY_02", "IBB's issues", "Minor", "20260808004", "20260808004_002", ""], [1, "1250_AR_VISCA VISCA_PLAZA", "2026-08-01", "2026-08-01", "O&M_CHIVAY_02", "IBB's issues", "TT - Without material", "20260802012", "20260802012_001", ""], [1, "T1199_AR_LARI", "2026-08-03", "2026-08-03", "O&M_CHIVAY_02", "DG Issue", "TT - Without material", "20260804045", "20260804045_001", ""], [1, "T1192_AR_HUAMBO", "2026-08-03", "2026-08-03", "O&M_CHIVAY_02", "DG Issue", "TT - Without material", "20260804047", "20260804047_001", ""], [1, "T1208_AR_TAPAY", "2026-08-04", "2026-08-04", "O&M_CHIVAY_02", "Water Contact", "Minor", "20260808005", "20260808005_001", ""], [1, "T1187_AR_CABANACONDE", "2026-08-04", "2026-08-04", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260808006", "20260808006_001", ""], [1, "1187_AR_CABANACONDE_S069872", "2026-08-04", "2026-08-04", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260805032", "20260805032_001", "20260807-009"], [1, "T1215_AR_TUTI", "2026-08-04", "2026-08-04", "O&M_CHIVAY_02", "MW Issue", "Trouble Material", "20260814055", "20260814055_001", "20260817-004"], [1, "T1189_AR_CALLALLI", "2026-08-05", "2026-08-05", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260808007", "20260808007_001", ""], [1, "T1215_AR_TUTI", "2026-08-05", "2026-08-05", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260808007", "20260808007_002", ""], [1, "T1184_AR_CHIVAY - T1215_AR_TUTI", "2026-08-06", "2026-08-06", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260808009", "20260808009_001", ""], [1, "T1207_AR_SIBAYO - T1189_AR_CALLALLI", "2026-08-06", "2026-08-06", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260808009", "20260808009_002", ""], [1, "T1215_AR_TUTI - T1207_AR_SIBAYO", "2026-08-06", "2026-08-06", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260808009", "20260808009_003", ""], [1, "T1189_AR_CALLALLI - T1206_AR_IMATA", "2026-08-06", "2026-08-06", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260808009", "20260808009_004", ""], [1, "T1189_AR_CALLALLI - T1214_AR_TISCO", "2026-08-06", "2026-08-06", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260808009", "20260808009_005", ""], [1, "T1206_AR_IMATA", "2026-08-07", "2026-08-07", "O&M_CHIVAY_02", "Property Taxes", "Minor", "20260812029", "20260812029_001", ""], [1, "T1198_AR_ICHUPAMPA - T1186_AR_ACHOMA", "2026-08-07", "2026-08-07", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812031", "20260812031_001", ""], [1, "T1199_AR_LARI - T1204_AR_MACA", "2026-08-07", "2026-08-07", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812031", "20260812031_002", ""], [1, "T1198_AR_ICHUPAMPA - T1204_AR_MACA", "2026-08-07", "2026-08-07", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812031", "20260812031_003", ""], [1, "T1198_AR_ICHUPAMPA - T1216_AR_YANQUE", "2026-08-07", "2026-08-07", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812031", "20260812031_004", ""], [1, "1192_AR_HUAMBO_P000828", "2026-08-08", "2026-08-08", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260809015", "20260809015_001", "20260809-003"], [1, "T1198_AR_ICHUPAMPA - T1186_AR_ACHOMA", "2026-08-08", "2026-08-08", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812033", "20260812033_001", ""], [1, "T1184_AR_CHIVAY - T1191_AR_COPORAQUE", "2026-08-08", "2026-08-08", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812033", "20260812033_002", ""], [1, "1205_AR_MADRIGAL_S070955", "2026-08-10", "2026-08-10", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260812021", "20260812021_001", "20260812-013"], [1, "A1133_AR_SOPORO", "2026-08-10", "2026-08-10", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260812035", "20260812035_001", ""], [1, "A1135_AR_CHACHAS", "2026-08-11", "2026-08-11", "O&M_CHIVAY_02", "Rectifier Fault", "Trouble Material", "20260813023", "20260813023_001", "20260814-021"], [1, "A1135_AR_CHACHAS", "2026-08-11", "2026-08-11", "O&M_CHIVAY_02", "MW Issue", "Trouble Material", "20260814018", "20260814018_001", "20260814-018"], [1, "A1154_AR_TINTAYMARCA", "2026-08-11", "2026-08-11", "O&M_CHIVAY_02", "MW Issue", "Trouble Material", "20260814015", "20260814015_001", "20260814-019"], [1, "A1138_AR_CHILCAYMARCA", "2026-08-12", "2026-08-12", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260817002", "", ""], [1, "T1138_AR_CHILCAYMARCA", "2026-08-12", "2026-08-12", "O&M_CHIVAY_02", "Clean Up", "Minor", "20260817004", "", ""], [1, "1154_AR_TINTAYMARCA_S068938", "2026-08-12", "2026-08-12", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260813046", "20260813046_001", "20260814-020"], [1, "T1149_AR_ORCOPAMPA", "2026-08-12", "2026-08-12", "O&M_CHIVAY_02", "Clean Up", "Minor", "20260817004", "", ""], [1, "A1207_AR_SIBAYO", "2026-08-13", "2026-08-13", "O&M_CHIVAY_02", "Subsanaci\xF3n Obs. Pronatel", "Minor", "20260817006", "", ""], [1, "1207_AR_SIBAYO_S071083", "2026-08-13", "2026-08-13", "O&M_CHIVAY_02", "IBB's issues", "Trouble Material", "20260815014", "20260815014_001", "20260817-002"], [1, "1207_AR_SIBAYO_CAD B", "2026-08-13", "2026-08-13", "O&M_CHIVAY_02", "IBB's issues", "Minor", "20260817007", "", ""]];
+const COLS = ["site", "start", "finish", "team", "task", "type", "taskOrder", "workOrder", "picking"];
+const HEAD = {
+  site: "Site / Link",
+  start: "Start date",
+  finish: "Finish date",
+  team: "Team",
+  task: "General Task",
+  type: "Type of service",
+  taskOrder: "Task Order",
+  workOrder: "Work Order",
+  picking: "Nro. Picking"
+};
+const ZONES = [{ id: "CHIVAY", label: "Chivay 1", sheet: "CHIVAY_WO" }, { id: "CHIVAY_2", label: "Chivay 2", sheet: "CHIVAY_2_WO" }];
+const ESTADOS = ["Inicio", "Proceso", "Final"];
+const EST_STYLE = {
+  Inicio: "border-slate-300 bg-white text-slate-600",
+  Proceso: "border-amber-400 bg-amber-50 text-amber-800",
+  Final: "border-emerald-500 bg-emerald-50 text-emerald-800"
+};
+const DIAS = ["Lunes", "Martes", "Mi\xE9rcoles", "Jueves", "Viernes", "S\xE1bado", "Domingo"];
+const iso = (d) => d.toISOString().slice(0, 10);
+const addDays = (d, n) => {
+  const x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+};
+const mondayOf = (d) => {
+  const x = new Date(d);
+  const w = (x.getDay() + 6) % 7;
+  return addDays(x, -w);
+};
+const dmy = (s) => s ? s.split("-").reverse().join("/") : "";
+const shortDay = (s) => {
+  if (!s) return "";
+  const [, m, d] = s.split("-");
+  return `${d}/${m}`;
+};
+const rowsFromSnapshot = () => SNAPSHOT.map((r, i) => {
+  const o = { id: "s" + i, zone: r[0] === 0 ? "CHIVAY" : "CHIVAY_2" };
+  COLS.forEach((c, n) => o[c] = r[n + 1] || "");
+  return o;
+});
+function App() {
+  const [tab, setTab] = useState("wo");
+  const [monday, setMonday] = useState(mondayOf(/* @__PURE__ */ new Date()));
+  const [rows, setRows] = useState(rowsFromSnapshot);
+  const [estado, setEstado] = useState({});
+  const [plan, setPlan] = useState({});
+  const [zoneFilter, setZoneFilter] = useState("ALL");
+  const [toast, setToast] = useState("");
+  const [src, setSrc] = useState({ api: "", gsheet: "", xlsx: "", CHIVAY: "", CHIVAY_2: "" });
+  const [showSrc, setShowSrc] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [lastSync, setLastSync] = useState("");
+  const [srcError, setSrcError] = useState("");
+  const fileRef = useRef(null);
+  const wkKey = iso(monday);
+  const sunday = addDays(monday, 6);
+  const say = (m) => {
+    setToast(m);
+    setTimeout(() => setToast(""), 2200);
+  };
+  useEffect(() => {
+    (async () => {
+      try {
+        const r = await window.storage.get("chivay:estado");
+        if (r) setEstado(JSON.parse(r.value));
+      } catch (e) {
+      }
+      try {
+        const r = await window.storage.get("chivay:plan");
+        if (r) setPlan(JSON.parse(r.value));
+      } catch (e) {
+      }
+      let cfg = null;
+      try {
+        const r = await window.storage.get("chivay:src");
+        if (r) {
+          cfg = JSON.parse(r.value);
+          setSrc(cfg);
+        }
+      } catch (e) {
+      }
+      try {
+        const r = await window.storage.get("chivay:cache");
+        if (r) {
+          const c = JSON.parse(r.value);
+          setRows(c.rows);
+          setLastSync(c.at);
+        }
+      } catch (e) {
+      }
+      if (cfg && (cfg.api || cfg.gsheet || cfg.xlsx || cfg.CHIVAY || cfg.CHIVAY_2)) sync(cfg);
+    })();
+  }, []);
+  const persist = async (key, value) => {
+    try {
+      await window.storage.set(key, JSON.stringify(value));
+    } catch (e) {
+    }
+  };
+  const setEst = (id, v) => {
+    const n = { ...estado, [id]: v };
+    setEstado(n);
+    persist("chivay:estado", n);
+  };
+  const savePlan = (n) => {
+    setPlan(n);
+    persist("chivay:plan", n);
+  };
+  const weekRows = useMemo(() => {
+    const a = wkKey, b = iso(sunday);
+    return rows.filter((r) => r.start >= a && r.start <= b).filter((r) => zoneFilter === "ALL" || r.zone === zoneFilter).sort((x, y) => x.start === y.start ? x.zone.localeCompare(y.zone) : x.start.localeCompare(y.start));
+  }, [rows, wkKey, zoneFilter]);
+  const counts = useMemo(() => {
+    const c = { Inicio: 0, Proceso: 0, Final: 0, sin: 0 };
+    weekRows.forEach((r) => {
+      const e = estado[r.id];
+      if (e) c[e]++;
+      else c.sin++;
+    });
+    return c;
+  }, [weekRows, estado]);
+  const recFromObj = (r, zoneId) => {
+    const get = (name) => {
+      const k = Object.keys(r).find((x) => String(x).trim().toLowerCase() === name.toLowerCase());
+      return k ? r[k] : "";
+    };
+    const d = (v) => {
+      if (v instanceof Date && !isNaN(v)) return iso(v);
+      const s2 = String(v || "").trim();
+      if (!s2) return "";
+      if (/^\d{4}-\d{2}-\d{2}/.test(s2)) return s2.slice(0, 10);
+      const num = s2.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+      if (num) return `${num[3]}-${num[2].padStart(2, "0")}-${num[1].padStart(2, "0")}`;
+      const MES = { ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12 };
+      const txt = s2.toLowerCase().replace(/\./g, "");
+      let m = txt.match(/^(\d{1,2})[\s-]+([a-záéíóúñ]{3,})[\s-]+(\d{4})/);
+      if (!m) {
+        const alt = txt.match(/^([a-záéíóúñ]{3,})[\s-]+(\d{1,2}),?[\s-]+(\d{4})/);
+        if (alt) m = [alt[0], alt[2], alt[1], alt[3]];
+      }
+      if (m) {
+        const mes = MES[m[2].slice(0, 3)];
+        if (mes) return `${m[3]}-${String(mes).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+      }
+      const p = new Date(s2);
+      return isNaN(p) ? "" : iso(p);
+    };
+    const start = d(get("Start date"));
+    if (!start) return null;
+    const clean = (v) => String(v ?? "").trim().replace(/\[Task Order\]|\[Work Order\]|【Picking】/g, "").trim();
+    const site = clean(get("Site / Link"));
+    const taskOrder = clean(get("Task Order"));
+    return {
+      id: `${zoneId}|${site}|${start}|${taskOrder}`,
+      zone: zoneId,
+      start,
+      finish: d(get("Finish date")),
+      site,
+      team: clean(get("Team")),
+      task: clean(get("General Task")),
+      type: clean(get("Type of service")),
+      taskOrder,
+      workOrder: clean(get("Work Order")),
+      picking: clean(get("Nro. Picking"))
+    };
+  };
+  const parseSheet = (ws, zoneId) => XLSX.utils.sheet_to_json(ws, { defval: "" }).map((r) => recFromObj(r, zoneId)).filter(Boolean);
+  const parseWorkbook = (wb) => {
+    let out = [];
+    ZONES.forEach((z) => {
+      if (wb.Sheets[z.sheet]) out = out.concat(parseSheet(wb.Sheets[z.sheet], z.id));
+    });
+    return out;
+  };
+  const applyRows = async (out, origen) => {
+    if (!out.length) {
+      setSrcError("El archivo no trae hojas CHIVAY_WO / CHIVAY_2_WO con fechas v\xE1lidas.");
+      return;
+    }
+    const at = (/* @__PURE__ */ new Date()).toISOString();
+    setRows(out);
+    setLastSync(at);
+    setSrcError("");
+    persist("chivay:cache", { rows: out, at });
+    say(out.length + " \xF3rdenes cargadas " + origen + ".");
+  };
+  const sheetId = (u) => {
+    const m = String(u || "").match(/\/d\/([a-zA-Z0-9-_]+)/);
+    return m ? m[1] : /^[a-zA-Z0-9-_]{25,}$/.test(String(u || "").trim()) ? u.trim() : "";
+  };
+  const gvizUrl = (id, sheet) => `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheet)}`;
+  const fetchCsv = async (url, zoneId) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const txt = await res.text();
+    if (/^\s*<(!DOCTYPE|html)/i.test(txt)) throw new Error("HTML");
+    const wb = XLSX.read(txt, { type: "string", cellDates: true, raw: false });
+    return parseSheet(wb.Sheets[wb.SheetNames[0]], zoneId);
+  };
+  const sync = async (cfg) => {
+    const c = cfg || src;
+    if (!c.api && !c.gsheet && !c.xlsx && !c.CHIVAY && !c.CHIVAY_2) {
+      setShowSrc(true);
+      return;
+    }
+    setSyncing(true);
+    setSrcError("");
+    const fails = [];
+    let out = [];
+    try {
+      if (c.api) {
+        const res = await fetch(c.api, { redirect: "follow" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        out = json.map((r) => recFromObj(r, r.zone === "CHIVAY_2_WO" || r.zone === "CHIVAY_2" ? "CHIVAY_2" : "CHIVAY")).filter(Boolean);
+      } else if (c.xlsx) {
+        const res = await fetch(c.xlsx);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        out = parseWorkbook(XLSX.read(await res.arrayBuffer(), { cellDates: true }));
+      } else {
+        const id = sheetId(c.gsheet);
+        for (const z of ZONES) {
+          const url = c[z.id] || (id ? gvizUrl(id, z.sheet) : "");
+          if (!url) continue;
+          try {
+            out = out.concat(await fetchCsv(url, z.id));
+          } catch (err) {
+            fails.push(`${z.label}: ${err.message === "HTML" ? "el enlace devolvi\xF3 una p\xE1gina, no datos (\xBFes el enlace publicado en CSV?)" : err.message || "bloqueado por el navegador"}`);
+          }
+        }
+      }
+    } catch (e) {
+      fails.push(e.message === "HTML" ? "el enlace devolvi\xF3 una p\xE1gina, no datos" : e.message || "bloqueado por el navegador");
+    }
+    if (out.length) {
+      await applyRows(out, "de la hoja en l\xEDnea");
+      if (fails.length) setSrcError("Se carg\xF3 parcialmente. " + fails.join(" \xB7 "));
+    } else {
+      const bloqueado = fails.some((f) => /failed to fetch|bloqueado/i.test(f));
+      setSrcError(
+        "No entr\xF3 ning\xFAn dato. " + fails.join(" \xB7 ") + (bloqueado ? " \u2014 \u201CFailed to fetch\u201D significa que el navegador cort\xF3 la conexi\xF3n antes de llegar a Google. Pasa siempre si abres la app dentro de Claude (la vista previa no permite salir a internet) y tambi\xE9n con los enlaces /edit y gviz. \xC1brela desde tu enlace publicado y usa el conector Apps Script (/exec) en el primer campo." : "")
+      );
+    }
+    setSyncing(false);
+  };
+  const saveSrc = async (c) => {
+    setSrc(c);
+    persist("chivay:src", c);
+  };
+  const importFile = async (file) => {
+    try {
+      const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
+      await applyRows(parseWorkbook(wb), "del archivo");
+    } catch (e) {
+      setSrcError("No pude leer ese archivo.");
+    }
+  };
+  const exportWeek = () => {
+    const aoa = [
+      ["Zona", ...COLS.map((c) => HEAD[c]), "Estado"],
+      ...weekRows.map((r) => [r.zone, ...COLS.map((c) => r[c]), estado[r.id] || ""])
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), "Semana");
+    XLSX.writeFile(wb, `WO_CHIVAY_semana_${wkKey}.xlsx`);
+  };
+  const weekPlan = plan[wkKey] || {};
+  const zonePlan = (z) => weekPlan[z] || {};
+  const dayPlan = (z, d) => zonePlan(z)[d] || [];
+  const updateDay = (z, d, lugares) => {
+    const n = { ...plan, [wkKey]: { ...weekPlan, [z]: { ...zonePlan(z), [d]: lugares } } };
+    savePlan(n);
+  };
+  const addLugar = (z, d) => updateDay(z, d, [...dayPlan(z, d), { nombre: "", acts: [{ t: "", ok: false, h: "" }] }]);
+  const setLugar = (z, d, i, patch) => {
+    const l = dayPlan(z, d).map((x, n) => n === i ? { ...x, ...patch } : x);
+    updateDay(z, d, l);
+  };
+  const delLugar = (z, d, i) => updateDay(z, d, dayPlan(z, d).filter((_, n) => n !== i));
+  const setAct = (z, d, i, j, patch) => {
+    const lug = dayPlan(z, d)[i];
+    const acts = lug.acts.map((a, n) => n === j ? { ...a, ...patch } : a);
+    setLugar(z, d, i, { acts });
+  };
+  const addAct = (z, d, i) => setLugar(z, d, i, { acts: [...dayPlan(z, d)[i].acts, { t: "", ok: false, h: "" }] });
+  const delAct = (z, d, i, j) => setLugar(z, d, i, { acts: dayPlan(z, d)[i].acts.filter((_, n) => n !== j) });
+  const planStats = (z) => {
+    let tot = 0, hechas = 0, horas = 0;
+    DIAS.forEach((d) => dayPlan(z, d).forEach((l) => l.acts.forEach((a) => {
+      tot++;
+      if (a.ok) hechas++;
+      horas += parseFloat(a.h) || 0;
+    })));
+    return { tot, hechas, horas };
+  };
+  const input = "w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-[14px] text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100";
+  return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen bg-slate-100 font-sans text-slate-900" }, /* @__PURE__ */ React.createElement("header", { className: "sticky top-0 z-20 bg-slate-900 px-4 pb-3 pt-3 text-white" }, /* @__PURE__ */ React.createElement("div", { className: "mx-auto max-w-5xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, [["wo", "\xD3rdenes de la semana"], ["plan", "Plan semanal"]].map(([id, lbl]) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: id,
+      onClick: () => setTab(id),
+      className: `rounded-full px-4 py-2 text-[13px] transition ${tab === id ? "bg-amber-400 font-semibold text-slate-900" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`
+    },
+    lbl
+  ))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { onClick: () => setMonday(addDays(monday, -7)), className: "rounded-lg bg-slate-800 px-3 py-1.5 text-sm" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "font-mono text-[13px] text-amber-300" }, dmy(iso(monday)), " \u2014 ", dmy(iso(sunday))), /* @__PURE__ */ React.createElement("button", { onClick: () => setMonday(addDays(monday, 7)), className: "rounded-lg bg-slate-800 px-3 py-1.5 text-sm" }, "\u203A"), /* @__PURE__ */ React.createElement("button", { onClick: () => setMonday(mondayOf(/* @__PURE__ */ new Date())), className: "rounded-lg border border-slate-600 px-3 py-1.5 text-[12px] text-slate-300" }, "Esta semana")))), /* @__PURE__ */ React.createElement("main", { className: "mx-auto max-w-5xl px-4 py-5" }, tab === "wo" && /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, [["ALL", "Ambas"], ["CHIVAY", "Chivay 1"], ["CHIVAY_2", "Chivay 2"]].map(([id, lbl]) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: id,
+      onClick: () => setZoneFilter(id),
+      className: `rounded-lg border px-3 py-1.5 text-[13px] ${zoneFilter === id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-600"}`
+    },
+    lbl
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      ref: fileRef,
+      type: "file",
+      accept: ".xlsx,.xlsm",
+      className: "hidden",
+      onChange: (e) => e.target.files[0] && importFile(e.target.files[0])
+    }
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => sync(),
+      disabled: syncing,
+      className: "rounded-lg bg-amber-400 px-3 py-1.5 text-[13px] font-semibold text-slate-900 disabled:opacity-50"
+    },
+    syncing ? "Actualizando\u2026" : "Actualizar del Excel"
+  ), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowSrc(!showSrc), className: "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[13px] text-slate-700" }, "Fuente"), /* @__PURE__ */ React.createElement("button", { onClick: exportWeek, className: "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[13px] text-slate-700" }, "Exportar")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-4 gap-2" }, [["Total", weekRows.length, "text-slate-900"], ["Inicio", counts.Inicio, "text-slate-600"], ["Proceso", counts.Proceso, "text-amber-600"], ["Final", counts.Final, "text-emerald-600"]].map(([l, v, c]) => /* @__PURE__ */ React.createElement("div", { key: l, className: "rounded-xl border border-slate-200 bg-white px-3 py-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] uppercase tracking-wide text-slate-400" }, l), /* @__PURE__ */ React.createElement("div", { className: `font-mono text-2xl ${c}` }, v)))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 text-[12px] text-slate-500" }, /* @__PURE__ */ React.createElement("span", { className: `h-2 w-2 rounded-full ${lastSync ? "bg-emerald-500" : "bg-slate-300"}` }), lastSync ? `Actualizado ${new Date(lastSync).toLocaleString("es-PE")}` : "Sin conectar al Excel en l\xEDnea \u2014 mostrando la copia del archivo que subiste (hasta 14/08/2026)"), srcError && /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-[12px] text-red-700" }, srcError), showSrc && /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-300 bg-white p-4" }, /* @__PURE__ */ React.createElement("h3", { className: "text-[13px] font-semibold" }, "De d\xF3nde se jalan las \xF3rdenes"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-[12px] text-slate-500" }, "Pega el enlace de tu hoja de Google. Si tu organizaci\xF3n no permite compartirla abierta, usa los enlaces CSV publicados de cada hoja."), /* @__PURE__ */ React.createElement("div", { className: "mt-3 space-y-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "mb-1 text-[12px] text-slate-500" }, "Conector Apps Script (lo m\xE1s confiable) \u2014 enlace que termina en /exec"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      className: input,
+      placeholder: "https://script.google.com/macros/s/\u2026/exec",
+      value: src.api,
+      onChange: (e) => saveSrc({ ...src, api: e.target.value.trim() })
+    }
+  ), /* @__PURE__ */ React.createElement("div", { className: "mt-1 text-[11px] text-slate-400" }, "Se crea desde la propia hoja: Extensiones \u2192 Apps Script. Lee las dos pesta\xF1as y respeta los permisos del archivo.")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "mb-1 text-[12px] text-slate-500" }, "Enlace de tu hoja de Google (el de la barra del navegador)"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      className: input,
+      placeholder: "https://docs.google.com/spreadsheets/d/\u2026/edit",
+      value: src.gsheet,
+      onChange: (e) => saveSrc({ ...src, gsheet: e.target.value.trim() })
+    }
+  ), /* @__PURE__ */ React.createElement("div", { className: "mt-1 text-[11px] text-slate-400" }, "Busca sola las hojas CHIVAY_WO y CHIVAY_2_WO. La hoja debe estar compartida como \u201Ccualquier persona con el enlace\u201D.")), /* @__PURE__ */ React.createElement("div", { className: "grid gap-2 sm:grid-cols-2" }, ZONES.map((z) => /* @__PURE__ */ React.createElement("div", { key: z.id }, /* @__PURE__ */ React.createElement("div", { className: "mb-1 text-[12px] text-slate-500" }, "CSV publicado \xB7 ", z.label, " (", z.sheet, ") \u2014 opcional"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      className: input,
+      placeholder: "https://docs.google.com/\u2026/pub?gid=\u2026&output=csv",
+      value: src[z.id],
+      onChange: (e) => saveSrc({ ...src, [z.id]: e.target.value.trim() })
+    }
+  ))))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { onClick: () => sync(), className: "rounded-lg bg-slate-900 px-4 py-2 text-sm text-white" }, "Probar y traer"), /* @__PURE__ */ React.createElement("button", { onClick: () => fileRef.current?.click(), className: "rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700" }, "Abrir archivo"))), /* @__PURE__ */ React.createElement("div", { className: "hidden overflow-x-auto rounded-xl border border-slate-200 bg-white md:block" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-[13px]" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "px-3 py-2.5" }, "Zona"), COLS.map((c) => /* @__PURE__ */ React.createElement("th", { key: c, className: "px-3 py-2.5 whitespace-nowrap" }, HEAD[c])), /* @__PURE__ */ React.createElement("th", { className: "px-3 py-2.5" }, "Estado"))), /* @__PURE__ */ React.createElement("tbody", null, weekRows.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r.id, className: "border-t border-slate-100 align-top hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 text-[11px] text-slate-500" }, r.zone === "CHIVAY" ? "CH 1" : "CH 2"), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 font-mono text-[12px]" }, r.site), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 whitespace-nowrap" }, shortDay(r.start)), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 whitespace-nowrap" }, shortDay(r.finish)), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 whitespace-nowrap text-[12px]" }, r.team), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5" }, r.task), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 text-[12px]" }, r.type), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 font-mono text-[11px]" }, r.taskOrder), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 font-mono text-[11px]" }, r.workOrder), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 font-mono text-[11px]" }, r.picking), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex gap-1" }, ESTADOS.map((e) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: e,
+      onClick: () => setEst(r.id, estado[r.id] === e ? "" : e),
+      className: `rounded-md border px-2 py-1 text-[11px] transition ${estado[r.id] === e ? EST_STYLE[e] + " font-semibold" : "border-slate-200 bg-white text-slate-400 hover:border-slate-400"}`
+    },
+    e
+  )))))))), !weekRows.length && /* @__PURE__ */ React.createElement("div", { className: "px-4 py-8 text-center text-[13px] text-slate-400" }, "No hay \xF3rdenes con fecha de inicio en esta semana.")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 md:hidden" }, weekRows.map((r) => /* @__PURE__ */ React.createElement("div", { key: r.id, className: "rounded-xl border border-slate-200 bg-white p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "truncate font-mono text-[13px] font-medium" }, r.site), /* @__PURE__ */ React.createElement("div", { className: "shrink-0 text-[11px] text-slate-400" }, r.zone === "CHIVAY" ? "CH 1" : "CH 2", " \xB7 ", shortDay(r.start))), /* @__PURE__ */ React.createElement("div", { className: "mt-1 text-[13px] text-slate-700" }, r.task, " ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-400" }, "\xB7 ", r.type)), /* @__PURE__ */ React.createElement("div", { className: "mt-1 font-mono text-[11px] text-slate-400" }, r.workOrder || r.taskOrder, " ", r.picking && "\xB7 " + r.picking), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex gap-1.5" }, ESTADOS.map((e) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: e,
+      onClick: () => setEst(r.id, estado[r.id] === e ? "" : e),
+      className: `flex-1 rounded-lg border px-2 py-2 text-[12px] ${estado[r.id] === e ? EST_STYLE[e] + " font-semibold" : "border-slate-200 text-slate-400"}`
+    },
+    e
+  ))))), !weekRows.length && /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-200 bg-white px-4 py-8 text-center text-[13px] text-slate-400" }, "No hay \xF3rdenes en esta semana."))), tab === "plan" && /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, ZONES.map((z) => {
+    const st = planStats(z.id);
+    return /* @__PURE__ */ React.createElement("section", { key: z.id, className: "rounded-2xl border border-slate-200 bg-white p-4" }, /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex items-baseline justify-between border-b border-slate-100 pb-2" }, /* @__PURE__ */ React.createElement("h2", { className: "text-lg font-semibold tracking-tight" }, z.label), /* @__PURE__ */ React.createElement("div", { className: "font-mono text-[12px] text-slate-500" }, st.hechas, "/", st.tot, " hechas \xB7 ", st.horas.toFixed(1), " h")), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, DIAS.map((d, di) => {
+      const lugares = dayPlan(z.id, d);
+      return /* @__PURE__ */ React.createElement("div", { key: d, className: "rounded-xl border border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between bg-slate-50 px-3 py-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-[13px] font-semibold" }, d, " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono text-[11px] font-normal text-slate-400" }, shortDay(iso(addDays(monday, di))))), /* @__PURE__ */ React.createElement("button", { onClick: () => addLugar(z.id, d), className: "text-[12px] text-amber-700 hover:underline" }, "+ lugar")), lugares.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2 text-[12px] text-slate-300" }, "sin actividades"), lugares.map((l, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "border-t border-slate-100 px-3 py-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+        "input",
+        {
+          className: input + " font-medium",
+          placeholder: "Lugar (ej. Pueblo de Pescadores)",
+          value: l.nombre,
+          onChange: (e) => setLugar(z.id, d, i, { nombre: e.target.value })
+        }
+      ), /* @__PURE__ */ React.createElement("button", { onClick: () => delLugar(z.id, d, i), className: "shrink-0 px-2 text-[13px] text-slate-300 hover:text-red-500" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 space-y-1.5" }, l.acts.map((a, j) => /* @__PURE__ */ React.createElement("div", { key: j, className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          onClick: () => setAct(z.id, d, i, j, { ok: !a.ok }),
+          className: `h-6 w-6 shrink-0 rounded-md border text-[12px] ${a.ok ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-300 bg-white text-transparent"}`
+        },
+        "\u2713"
+      ), /* @__PURE__ */ React.createElement(
+        "input",
+        {
+          className: input + (a.ok ? " text-slate-400 line-through" : ""),
+          placeholder: "Actividad",
+          value: a.t,
+          onChange: (e) => setAct(z.id, d, i, j, { t: e.target.value })
+        }
+      ), /* @__PURE__ */ React.createElement(
+        "input",
+        {
+          className: "w-20 shrink-0 rounded-lg border border-slate-300 px-2 py-2 text-[13px] outline-none focus:border-amber-500",
+          type: "number",
+          step: "0.5",
+          placeholder: "h",
+          value: a.h,
+          onChange: (e) => setAct(z.id, d, i, j, { h: e.target.value })
+        }
+      ), /* @__PURE__ */ React.createElement("button", { onClick: () => delAct(z.id, d, i, j), className: "shrink-0 px-1 text-[13px] text-slate-300 hover:text-red-500" }, "\xD7"))), /* @__PURE__ */ React.createElement("button", { onClick: () => addAct(z.id, d, i), className: "text-[12px] text-slate-500 hover:text-slate-900" }, "+ actividad")))));
+    })));
+  }))), toast && /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-[13px] text-white shadow-lg" }, toast));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
